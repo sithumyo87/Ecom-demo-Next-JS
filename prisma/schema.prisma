@@ -1,0 +1,42 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  name          String   @db.VarChar(255)
+  category      String   @db.VarChar(100)
+  price         Decimal  @db.Decimal(10, 2)
+  oldPrice      Decimal  @default(0) @map("old_price") @db.Decimal(10, 2)
+  rating        String   @default("4.8") @db.VarChar(10)
+  discountPrice Decimal  @default(0) @map("discount_price") @db.Decimal(10, 2)
+  stock         Int      @default(0)
+  minStock      Int      @default(10)
+  image         String   @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("products")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(255)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.Text
+  role         Role     @default(client)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+enum Role {
+  admin
+  client
+}
